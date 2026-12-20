@@ -16,6 +16,9 @@ resource "helm_release" "kube_prometheus_stack" {
   create_namespace = false
 
   values = [yamlencode({
+    additionalPrometheusRulesMap = {
+      pvc-capacity = yamldecode(file("${path.module}/pvc-rules.yaml"))
+    }
     prometheus = {
       prometheusSpec = {
         resources = {

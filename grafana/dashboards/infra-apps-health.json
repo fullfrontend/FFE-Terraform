@@ -645,7 +645,7 @@
         "datasource": {
           "type": "prometheus"
         },
-        "description": "",
+        "description": "Part indisponible du système de fichiers, réserve incluse.",
         "fieldConfig": {
           "defaults": {
             "color": {
@@ -661,7 +661,7 @@
                 },
                 {
                   "color": "yellow",
-                  "value": 70
+                  "value": 80
                 },
                 {
                   "color": "red",
@@ -698,7 +698,8 @@
         "pluginVersion": "12.3.0",
         "targets": [
           {
-            "expr": "topk(10, max by (namespace, persistentvolumeclaim) (100 * kubelet_volume_stats_used_bytes{job=\"kubelet\"} / clamp_min(kubelet_volume_stats_capacity_bytes{job=\"kubelet\"}, 1)))",
+            "expr": "100 * (1 - ffe:pvc_available:ratio)",
+            "instant": true,
             "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
             "refId": "A"
           }
