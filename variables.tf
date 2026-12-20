@@ -49,7 +49,13 @@ variable "root_domain_dev" {
 variable "enable_monitoring" {
   type        = bool
   default     = true
-  description = "Activer le module monitoring (kube-prometheus-stack/Grafana)"
+  description = "Activer la supervision avec Prometheus"
+}
+
+variable "enable_monitoring_grafana" {
+  type        = bool
+  default     = true
+  description = "Démarrer Grafana et publier son ingress quand le monitoring est activé"
 }
 
 variable "enable_registry" {
@@ -163,7 +169,7 @@ variable "n8n_encryption_key" {
   description = "Clé de chiffrement n8n (N8N_ENCRYPTION_KEY) ; si vide, le module doit en recevoir une via tfvars"
 }
 
-variable "n8n_enable_redis" {
+variable "enable_n8n_redis" {
   type        = bool
   default     = true
   description = "Déployer un Redis dédié pour la queue n8n (chart officiel redis)"
@@ -187,8 +193,8 @@ variable "n8n_redis_password" {
   sensitive   = true
   description = "Mot de passe Redis externe pour la queue n8n"
   validation {
-    condition     = !var.n8n_enable_redis || length(var.n8n_redis_password) > 0
-    error_message = "n8n_redis_password doit être renseigné si n8n_enable_redis=true."
+    condition     = !var.enable_n8n_redis || length(var.n8n_redis_password) > 0
+    error_message = "n8n_redis_password doit être renseigné si enable_n8n_redis=true."
   }
 }
 
