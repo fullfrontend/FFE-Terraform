@@ -5,6 +5,11 @@ Emplacement des dashboards prêts à importer dans Grafana.
 ## Dashboards
 - `infra-apps-health.json` — Vue santé infra/apps/ingress : stat readiness pour WordPress/n8n/Nextcloud, Traefik, Postgres/MariaDB, taux 5xx Traefik, challenges cert-manager en erreur (15m), top PVC (utilisation %), CPU/mémoire nœuds.
 
+Le panneau PVC utilise les métriques natives `kubelet_volume_stats_used_bytes`
+et `kubelet_volume_stats_capacity_bytes`. Il affiche les volumes montés qui
+publient ces métriques. Réimporter le JSON dans les instances Grafana déjà
+configurées après le retrait du collecteur privilégié.
+
 ## Import initial (manuel, une fois)
 1) Grafana → Dashboards → New → Import.
 2) Choisir le fichier JSON depuis ce répertoire (`infra-apps-health.json`).
