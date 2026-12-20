@@ -1,20 +1,35 @@
 #!/usr/bin/env bash
+# Usage: APP_ENV=prod ./scripts/tofu-secrets.sh init|plan|apply [options]
 set -euo pipefail
-
-# Usage: APP_ENV=dev ./scripts/tofu-secrets.sh plan/apply ...
-# Decrypts SOPS-encrypted tfvars before invoking tofu, then cleans up.
-
-APP_ENV="${APP_ENV:-dev}"
-SECRETS_FILE="${SECRETS_FILE:-secrets.tfvars.enc}"
-DECRYPTED_FILE="${DECRYPTED_FILE:-.secrets.auto.tfvars}"
-
-cleanup() {
-  [[ -f "$DECRYPTED_FILE" ]] && rm -f "$DECRYPTED_FILE"
-}
-trap cleanup EXIT INT TERM
-
-if [[ -f "$SECRETS_FILE" ]]; then
-  sops -d "$SECRETS_FILE" > "$DECRYPTED_FILE"
+umask 077
+cd "$(dirname "$0")/.."
+: "${APP_ENV:?Set APP_ENV to prod or dev}"
+export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
+secrets="${SECRETS_FILE:-secrets.tfvars.enc}"
+for file in terraform.tfstate terraform.tfstate.*backup .env.local secrets.tfvars; do
+  if [[ -f "$file" && ! -L "$file" ]]; then chmod 600 "$file"; fi
+done
+if [[ -e .secrets.auto.tfvars || -L .secrets.auto.tfvars ]]; then
+  echo 'Unexpected .secrets.auto.tfvars would be loaded automatically. Inspect and move it first.' >&2
+  exit 1
 fi
 
-TF_VAR_app_env="$APP_ENV" tofu "$@"
+case "${1:-}" in
+  plan|apply|destroy|refresh|import|console) command_name=$1; shift ;;
+  *) exec scripts/tofu-backend.sh "$@" ;;
+esac
+# A saved plan already contains its inputs. Never supply -var-file to it.
+if [[ "$command_name" == apply && $# -gt 0 && -f "${!#}" && "${!#}" != -* ]]; then
+  case "${*}" in
+    *"-var-file "*|*"-state "*|*"-backup "*) ;;
+    *) exec scripts/tofu-backend.sh apply "$@" ;;
+  esac
+fi
+[[ -r "$secrets" ]] || { echo "Missing secrets file: $secrets" >&2; exit 1; }
+work=$(mktemp -d "${TMPDIR:-/tmp}/ffe-tofu.XXXXXXXX")
+trap 'rm -f "$work/vars.tfvars"; rmdir "$work"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+sops -d "$secrets" > "$work/vars.tfvars"
+scripts/tofu-backend.sh "$command_name" -var-file="$work/vars.tfvars" "$@"

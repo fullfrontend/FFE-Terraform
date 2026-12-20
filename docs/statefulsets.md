@@ -38,13 +38,13 @@ bin/plan-statefulset.sh "$step" --save
 
 ```bash
 plan=/chemin/du/plan
-tofu show "$plan"
+scripts/tofu-secrets.sh show "$plan"
 ```
 
 4. Uniquement après validation manuelle, appliquer et contrôler la réutilisation des volumes.
 
 ```bash
-tofu apply "$plan"
+scripts/tofu-secrets.sh apply "$plan"
 kubectl --kubeconfig .kube/config -n "$ns" rollout status statefulset/"$app" --timeout=25m
 kubectl --kubeconfig .kube/config -n "$ns" get pvc -o custom-columns=NAME:.metadata.name,UID:.metadata.uid,PV:.spec.volumeName,STATUS:.status.phase
 kubectl --kubeconfig .kube/config -n "$ns" get pods,svc,endpointslices

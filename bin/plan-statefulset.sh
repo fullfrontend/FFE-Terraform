@@ -32,13 +32,13 @@ fi
 work=$(mktemp -d)
 trap 'rm -f "$work/vars.tfvars" "$work/plan" "$work/plan.log"; rmdir "$work"' EXIT
 sops -d secrets.tfvars.enc > "$work/vars.tfvars"
-if ! TF_VAR_app_env=prod tofu plan -input=false -no-color -var-file="$work/vars.tfvars" \
+if ! APP_ENV=prod scripts/tofu-backend.sh plan -input=false -no-color -var-file="$work/vars.tfvars" \
     -target="$module" -out="$work/plan" > "$work/plan.log" 2>&1; then
   grep '^Error:' "$work/plan.log" >&2 || true
   exit 1
 fi
 # Fail closed on any unexpected action (including a PVC or namespace change).
-tofu show -json "$work/plan" | jq -e --arg m "$module" --arg app "$app" --argjson claims "$claims" '
+APP_ENV=prod scripts/tofu-backend.sh show -json "$work/plan" | jq -e --arg m "$module" --arg app "$app" --argjson claims "$claims" '
   [.resource_changes[] | select(.mode=="managed" and .change.actions!=["no-op"])] as $c |
   ($c[] | [.address, (.change.actions|join(","))] | @tsv),
   ([$c[] | select(

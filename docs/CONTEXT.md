@@ -16,7 +16,7 @@ Environnements
 Secrets (SOPS/age)  
 - Générer la clé (`bin/age-init.sh`), exporter `SOPS_AGE_KEY_FILE` et `SOPS_AGE_RECIPIENTS`.  
 - `cp secrets.tfvars.example secrets.tfvars`, remplir, chiffrer via `bin/sops-encrypt.sh secrets.tfvars secrets.tfvars.enc` (policy `sops.yaml`).  
-- Wrapper tofu : `APP_ENV=... ./scripts/tofu-secrets.sh plan|apply` (décrypte `.secrets.auto.tfvars`, nettoie).  
+- Wrapper tofu : `APP_ENV=... ./scripts/tofu-secrets.sh plan|apply` (déchiffre dans un dossier temporaire privé, puis nettoie).
 - Jamais de secrets en clair (tfvars clairs hors git, `.secrets.auto.tfvars` ignoré).
 
 Architecture  

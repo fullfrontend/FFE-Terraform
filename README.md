@@ -59,7 +59,7 @@ Stack Kubernetes complète, gérée en Infrastructure-as-Code avec OpenTofu + He
 
 ### Prerequisites
 - `age` et `sops`
-- `tofu`, `helm`, `kubectl`
+- `tofu` (testé avec 1.13.12), `helm`, `kubectl`, `jq`
 - `doctl` (prod)
 - Exports requis: `SOPS_AGE_KEY_FILE`, `SOPS_AGE_RECIPIENTS`, `APP_ENV=dev|prod`
 
@@ -71,7 +71,7 @@ Stack Kubernetes complète, gérée en Infrastructure-as-Code avec OpenTofu + He
 
 ### Quick Start
 1) `export APP_ENV=dev` (ou `prod`) et `export TF_VAR_app_env=$APP_ENV` si besoin.
-2) `tofu init`.
+2) `scripts/tofu-secrets.sh init` dans un clone sans état local, puis `scripts/tofu-secrets.sh state list` pour contrôler l’environnement. Voir [SECURITY.md](SECURITY.md).
 3) Prod (cluster absent): `APP_ENV=prod ./scripts/tofu-secrets.sh apply -target=module.doks-cluster`.
 4) Prod: récupérer le kubeconfig DO dans `./.kube/config` via `doctl kubernetes cluster kubeconfig save ...`.
 5) Déployer: `APP_ENV=... ./scripts/tofu-secrets.sh apply` (ou `plan`).
