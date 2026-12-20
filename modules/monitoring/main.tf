@@ -25,6 +25,12 @@ resource "helm_release" "kube_prometheus_stack" {
       }
     }
     grafana = {
+      # Keep the Helm-managed PVC and credentials when Grafana is stopped.
+      enabled        = true
+      replicas       = var.enable_grafana ? 1 : 0
+      service        = { enabled = var.enable_grafana }
+      serviceMonitor = { enabled = var.enable_grafana }
+      ingress        = { enabled = var.enable_grafana }
       resources = {
         requests = { cpu = "250m", memory = "448Mi" }
         limits   = { cpu = "500m", memory = "512Mi" }
@@ -87,10 +93,6 @@ resource "helm_release" "kube_prometheus_stack" {
       value = "1.38.0"
     },
     {
-      name  = "grafana.enabled"
-      value = "true"
-    },
-    {
       name  = "alertmanager.enabled"
       value = "false"
     },
@@ -114,10 +116,6 @@ resource "helm_release" "kube_prometheus_stack" {
         Grafana ingress: tls + HTTP->HTTPS redirect (Traefik middleware infra-redirect-https).
         Annotations quoted as strings.
     */
-    {
-      name  = "grafana.ingress.enabled"
-      value = "true"
-    },
     {
       name  = "grafana.ingress.ingressClassName"
       value = var.ingress_class_name

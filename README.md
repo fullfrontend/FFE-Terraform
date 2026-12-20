@@ -105,7 +105,23 @@ Convention : tout hostname sous `*.staging.fullfrontend.be` est un environnement
 - Registry (Zot)
 
 ### Observability
-- Prometheus + Grafana (kube-prometheus-stack)
+
+| `enable_monitoring` | `enable_monitoring_grafana` | Services actifs |
+|---|---|---|
+| `true` | `false` | Prometheus et ses collecteurs |
+| `true` | `true` | Prometheus, collecteurs et Grafana |
+| `false` | Indifférent | Aucun. OpenTofu supprime le module et son namespace. |
+
+Pour arrêter Grafana seul, laisser `enable_monitoring = true`. Avec
+`enable_monitoring_grafana = false`, Grafana passe à zéro réplique. Son Service,
+son Ingress et son ServiceMonitor sont désactivés. Le volume de 2 Gi reste
+provisionné et facturable. Sans pod pour le monter, Velero ne peut pas en
+faire une nouvelle sauvegarde de fichiers. Remettre le flag à `true` pour
+retrouver Grafana et ses données.
+
+Dans les fichiers de variables locaux, renommer `n8n_enable_redis` en
+`enable_n8n_redis` en conservant la valeur existante.
+
 - Dashboards: [grafana/dashboards/](grafana/dashboards/)
 
 ### Platform Security

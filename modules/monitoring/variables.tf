@@ -20,6 +20,12 @@ variable "enable_kube_prometheus_stack" {
   description = "Déployer kube-prometheus-stack (monitoring/alerting)"
 }
 
+variable "enable_grafana" {
+  type        = bool
+  default     = true
+  description = "Activer Grafana sans modifier le cycle de vie de son volume"
+}
+
 variable "grafana_host" {
   type        = string
   description = "FQDN pour Grafana (ingress kube-prometheus-stack)"

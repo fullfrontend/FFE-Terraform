@@ -142,6 +142,7 @@ module "monitoring" {
 
   is_prod                      = local.is_prod
   enable_kube_prometheus_stack = true
+  enable_grafana               = var.enable_monitoring_grafana
   ingress_class_name           = local.ingress_class_name
   enable_tls                   = var.enable_tls
   grafana_host                 = format("monitoring.%s", local.root_domain)
@@ -202,7 +203,7 @@ module "n8n" {
   db_user            = local.postgres_app_map["n8n-ffe"].user
   db_password        = local.postgres_app_map["n8n-ffe"].password
   encryption_key     = var.n8n_encryption_key
-  enable_redis       = var.n8n_enable_redis
+  enable_redis       = var.enable_n8n_redis
   redis_port         = var.n8n_redis_port
   redis_db           = var.n8n_redis_db
   redis_password     = var.n8n_redis_password
