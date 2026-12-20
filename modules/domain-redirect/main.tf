@@ -74,7 +74,7 @@ resource "kubernetes_deployment" "dummy" {
 
         container {
           name  = "dummy"
-          image = "nginx:alpine"
+          image = "nginx:1.31.10-alpine3.24-slim"
 
           port {
             name           = "http"

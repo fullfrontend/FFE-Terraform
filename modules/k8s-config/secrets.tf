@@ -1,5 +1,5 @@
 /*
-    Secrets regroupés pour k8s-config (external-dns, Velero, Postgres/MariaDB, MinIO dev).
+    Secrets regroupés pour k8s-config (external-dns, Velero, Postgres/MariaDB, Silo dev).
 */
 
 resource "kubernetes_secret" "external_dns_ovh" {

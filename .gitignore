@@ -45,3 +45,6 @@ data
 /postgres-data.tar.gz
 /wp-content.tar.gz
 /backups/
+
+# Local export containing plaintext variables and state
+/terraform.zip

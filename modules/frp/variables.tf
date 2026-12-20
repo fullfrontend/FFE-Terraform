@@ -50,7 +50,7 @@ variable "dashboard_tls_secret_name" {
 
 variable "image" {
   type        = string
-  default     = "ghcr.io/fatedier/frps:v0.68.0"
+  default     = "ghcr.io/fatedier/frps:v0.71.1"
   description = "Image officielle frps"
 }
 

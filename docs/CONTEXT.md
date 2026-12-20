@@ -4,13 +4,13 @@ Objectif (IA)
 
 Plateforme  
 - Ingress : Traefik en prod, nginx via minikube en dev. Certificats : cert-manager (prod). DNS : external-dns (prod).
-- Stockage : PVC bloc (DO CSI) pour tout le stateful ; objet Spaces/MinIO pour médias et backups.  
+- Stockage : PVC bloc (DO CSI) pour tout le stateful ; objet Spaces/Silo (compatible MinIO/S3) pour médias et backups.
 - Backups : Velero (03:00, rétention 30 jours). Apps peuvent ajouter leur `Schedule` Velero.  
 - Registry : Zot via ingress `registry.<root_domain>`.
 
 Environnements  
 - prod (`APP_ENV=prod`) : DOKS, kubeconfig `${path.root}/.kube/config` via `doctl ... kubeconfig save ...`, cert-manager on, external-dns on, Velero → Spaces.  
-- dev (`APP_ENV=dev`) : cluster local `~/.kube/config`, cert-manager off, external-dns off, Velero → MinIO hostPath `./data/<cluster_name>`.  
+- dev (`APP_ENV=dev`) : cluster local `~/.kube/config`, cert-manager off, external-dns off, Velero → Silo (fork maintenu, compatible MinIO/S3) sur hostPath `./data/<cluster_name>`.
 - Bascule : `export APP_ENV=dev` et éventuellement `export TF_VAR_app_env=$APP_ENV`.
 
 Secrets (SOPS/age)  
@@ -37,8 +37,8 @@ Applications
 
 Règles IA (ne pas oublier)  
 - 100% auto-hébergé ; pas de DB managée ; pas de Bitnami.  
-- Technologies autorisées : DO, Kubernetes, OpenTofu, Helm, PVC bloc, Spaces/MinIO.  
-- Toujours séparer stateful (PVC) et objet (Spaces/MinIO).  
+- Technologies autorisées : DO, Kubernetes, OpenTofu, Helm, PVC bloc, Spaces/Silo (compatible MinIO/S3).
+- Toujours séparer stateful (PVC) et objet (Spaces/Silo).
 - Architecture modulaire (infra, data, apps).  
 - Postgres par défaut ; MariaDB seulement si requis (WordPress).  
 - kubectl OK pour debug ponctuel.

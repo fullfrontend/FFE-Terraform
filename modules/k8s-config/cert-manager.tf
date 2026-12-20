@@ -5,7 +5,7 @@ resource "helm_release" "cert_manager" {
 
   repository      = "https://charts.jetstack.io"
   chart           = "cert-manager"
-  version         = "v1.20.2"
+  version         = "v1.21.3"
   cleanup_on_fail = true
   atomic          = true
 
@@ -13,6 +13,11 @@ resource "helm_release" "cert_manager" {
     {
       name  = "installCRDs"
       value = true
+    },
+    {
+      # DigitalOcean blocks cluster upgrades when admission timeouts exceed 29 seconds.
+      name  = "webhook.timeoutSeconds"
+      value = 29
     }
   ]
 }

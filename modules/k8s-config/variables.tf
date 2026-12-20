@@ -118,14 +118,14 @@ variable "velero_secret_key" {
 variable "minio_access_key" {
   type        = string
   default     = ""
-  description = "Access key dédiée MinIO (dev)"
+  description = "Access key Silo/MinIO dédiée au stockage S3 de dev"
   sensitive   = true
 }
 
 variable "minio_secret_key" {
   type        = string
   default     = ""
-  description = "Secret key dédiée MinIO (dev)"
+  description = "Secret key Silo/MinIO dédiée au stockage S3 de dev"
   sensitive   = true
 }
 

@@ -34,7 +34,7 @@ Stack Kubernetes complète, gérée en Infrastructure-as-Code avec OpenTofu + He
 - Ingress: Traefik en prod, nginx en dev (minikube)
 - TLS: cert-manager (prod)
 - DNS: external-dns (prod)
-- Backups: Velero (prod: DO Spaces, dev: MinIO)
+- Backups: Velero (prod: DO Spaces, dev: Silo, the maintained MinIO-compatible fork)
 - Data: Postgres + MariaDB (stateful en PVC)
 
 ### Environments

@@ -203,7 +203,7 @@ resource "kubernetes_daemonset" "pvc_usage_collector" {
 
         container {
           name  = "collector"
-          image = "python:3.11-alpine"
+          image = "python:3.14.10-alpine"
           security_context {
             privileged = true
           }

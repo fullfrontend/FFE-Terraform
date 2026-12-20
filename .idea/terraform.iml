@@ -2,6 +2,12 @@
 <module type="WEB_MODULE" version="4">
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/backups/fullfrontend-2026-07-18/wp-content/plugins" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/backups/fullfrontend-2026-07-18/wp-content/plugins/elementor/includes" isTestSource="false" packagePrefix="Elementor" />
+      <sourceFolder url="file://$MODULE_DIR$/backups/fullfrontend-2026-07-18/wp-content/plugins/pro-elements" isTestSource="false" packagePrefix="ElementorPro" />
+      <sourceFolder url="file://$MODULE_DIR$/backups/fullfrontend-2026-07-18/wp-content/plugins/wp-mail-smtp/src" isTestSource="false" packagePrefix="WPMailSMTP" />
+      <sourceFolder url="file://$MODULE_DIR$/backups/fullfrontend-2026-07-18/wp-content/plugins/wp-seopress/src" isTestSource="false" packagePrefix="SEOPress" />
+      <sourceFolder url="file://$MODULE_DIR$/backups/fullfrontend-2026-07-18/wp-content/themes/hello-elementor" isTestSource="false" packagePrefix="HelloTheme" />
       <excludeFolder url="file://$MODULE_DIR$/.terraform" />
     </content>
     <orderEntry type="inheritedJdk" />

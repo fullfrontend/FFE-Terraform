@@ -14,14 +14,14 @@ Public : personnes qui veulent comprendre l’architecture et les règles de la 
   - `metrics` (kube-prometheus-stack)  
   - `apps/<app>` (wordpress, n8n, crm, opencloud, analytics, registry)
 - Ingress : Traefik en prod, nginx via minikube en dev. Certificats : cert-manager (Let’s Encrypt) en prod. DNS : external-dns (DO).
-- Backups : Velero (prod → DO Spaces, dev → MinIO hostPath). Planification 03:00, rétention 30 jours.
+- Backups : Velero (prod → DO Spaces, dev → Silo sur hostPath). Silo est le fork communautaire maintenu et compatible avec l’API MinIO/S3. Planification 03:00, rétention 30 jours.
 - Registry : Zot exposé via ingress `registry.<root_domain>`.
 - Interdit : images/charts Bitnami.
 
 ## Environnements
 - Variables : `APP_ENV=prod|dev`, `TF_VAR_app_env` optionnel pour aligner Terraform.
 - Prod : kubeconfig dans `${path.root}/.kube/config` via `doctl ... kubeconfig save ...`. cert-manager + external-dns actifs.
-- Dev : kubeconfig `~/.kube/config` (docker-desktop/minikube). cert-manager/external-dns désactivés. Velero utilise MinIO local (`./data/<cluster_name>`).
+- Dev : kubeconfig `~/.kube/config` (docker-desktop/minikube). cert-manager/external-dns désactivés. Velero utilise Silo local (`./data/<cluster_name>`), compatible avec l’API MinIO/S3.
 
 ## Secrets (SOPS/age)
 - Générer la clé age (`bin/age-init.sh`), exporter `SOPS_AGE_KEY_FILE` et `SOPS_AGE_RECIPIENTS`.
@@ -30,12 +30,12 @@ Public : personnes qui veulent comprendre l’architecture et les règles de la 
 
 ## Stockage
 1) Block storage (PVC) pour tout le stateful : Postgres/MariaDB, OpenCloud data/config, wp-content.  
-2) Objet (DO Spaces ou MinIO) pour médias et backups. OpenCloud reste ici en stockage bloc local au namespace, sans S3 câblé.  
+2) Objet (DO Spaces ou Silo, compatible MinIO/S3) pour médias et backups. OpenCloud reste ici en stockage bloc local au namespace, sans S3 câblé.
 Ne jamais monter Spaces comme volume POSIX principal.
 
 ## Bases de données
 - Auto-hébergées (pas de managed DB). Postgres prioritaire ; MariaDB seulement si l’app l’exige (WordPress).
-- 1 StatefulSet + 1 PVC par SGBD. Backups vers Spaces/MinIO.
+- 1 StatefulSet + 1 PVC par SGBD. Backups vers Spaces/Silo.
 - Init Jobs (TTL 120s) créent DB/utilisateur par app en `IF NOT EXISTS`. Si le Job disparaît ou qu’une app est ajoutée, un apply recrée uniquement les bases manquantes.
 
 ## Domaines et applications

@@ -118,7 +118,7 @@ resource "helm_release" "traefik" {
 
   repository      = "https://traefik.github.io/charts"
   chart           = "traefik"
-  version         = "40.0.0"
+  version         = "42.4.3"
   cleanup_on_fail = true
   atomic          = true
 
