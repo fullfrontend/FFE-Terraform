@@ -122,6 +122,13 @@ resource "helm_release" "traefik" {
   cleanup_on_fail = true
   atomic          = true
 
+  values = [yamlencode({
+    resources = {
+      requests = { cpu = "25m", memory = "80Mi" }
+      limits   = { cpu = "1000m", memory = "384Mi" }
+    }
+  })]
+
   set = concat(local.traefik_sets_base, var.is_prod ? concat(
     local.traefik_sets_prod,
     local.traefik_sets_monitoring,

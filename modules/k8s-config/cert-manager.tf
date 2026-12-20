@@ -9,6 +9,25 @@ resource "helm_release" "cert_manager" {
   cleanup_on_fail = true
   atomic          = true
 
+  values = [yamlencode({
+    resources = {
+      requests = { cpu = "15m", memory = "48Mi" }
+      limits   = { cpu = "300m", memory = "192Mi" }
+    }
+    cainjector = {
+      resources = {
+        requests = { cpu = "10m", memory = "40Mi" }
+        limits   = { cpu = "300m", memory = "192Mi" }
+      }
+    }
+    webhook = {
+      resources = {
+        requests = { cpu = "10m", memory = "24Mi" }
+        limits   = { cpu = "300m", memory = "128Mi" }
+      }
+    }
+  })]
+
   set = [
     {
       name  = "installCRDs"

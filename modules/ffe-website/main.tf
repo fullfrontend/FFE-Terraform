@@ -91,6 +91,12 @@ resource "kubernetes_deployment" "wordpress" {
           content {
             name  = "private-guides-permissions"
             image = "busybox:1.38.0"
+
+            resources {
+              requests = { cpu = "10m", memory = "16Mi" }
+              limits   = { cpu = "250m", memory = "64Mi" }
+            }
+
             command = [
               "sh",
               "-c",

@@ -16,6 +16,42 @@ resource "helm_release" "velero" {
   cleanup_on_fail = true
   atomic          = true
 
+  values = [yamlencode({
+    resources = {
+      requests = { cpu = "50m", memory = "128Mi" }
+      limits   = { cpu = "1000m", memory = "1024Mi" }
+    }
+    nodeAgent = {
+      resources = {
+        requests = { cpu = "10m", memory = "40Mi" }
+        limits   = { cpu = "1000m", memory = "512Mi" }
+      }
+    }
+    initContainers = [{
+      name         = "velero-plugin-for-aws"
+      image        = "velero/velero-plugin-for-aws:v1.15.0"
+      volumeMounts = [{ name = "plugins", mountPath = "/target" }]
+      resources = {
+        requests = { cpu = "10m", memory = "16Mi" }
+        limits   = { cpu = "250m", memory = "128Mi" }
+      }
+    }]
+    configuration = {
+      repositoryMaintenanceJob = {
+        repositoryConfigData = {
+          global = {
+            podResources = {
+              cpuRequest    = "10m"
+              memoryRequest = "32Mi"
+              cpuLimit      = "1000m"
+              memoryLimit   = "1024Mi"
+            }
+          }
+        }
+      }
+    }
+  })]
+
   set = [
     {
       # Chart 12.2.6 defaults to 1.18.2. Pin the server, node agent and CRD job together.
@@ -94,23 +130,6 @@ resource "helm_release" "velero" {
     {
       name  = "kubectl.image.tag"
       value = "latest" # 1.34 inexistant; pin to a stable kubectl tag
-    },
-    {
-      name  = "initContainers[0].name"
-      value = "velero-plugin-for-aws"
-    },
-    {
-      name  = "initContainers[0].image"
-      value = "velero/velero-plugin-for-aws:v1.15.0"
-    },
-    {
-      name  = "initContainers[0].volumeMounts[0].mountPath"
-      value = "/target"
-    },
-    {
-      name  = "initContainers[0].volumeMounts[0].name"
-      value = "plugins"
     }
   ]
-
 }

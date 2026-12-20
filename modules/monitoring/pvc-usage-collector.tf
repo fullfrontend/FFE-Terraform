@@ -204,6 +204,12 @@ resource "kubernetes_daemonset" "pvc_usage_collector" {
         container {
           name  = "collector"
           image = "python:3.14.10-alpine"
+
+          resources {
+            requests = { cpu = "5m", memory = "24Mi" }
+            limits   = { cpu = "250m", memory = "192Mi" }
+          }
+
           security_context {
             privileged = true
           }

@@ -15,6 +15,60 @@ resource "helm_release" "kube_prometheus_stack" {
   timeout          = 900
   create_namespace = false
 
+  values = [yamlencode({
+    prometheus = {
+      prometheusSpec = {
+        resources = {
+          requests = { cpu = "200m", memory = "768Mi" }
+          limits   = { cpu = "400m", memory = "1Gi" }
+        }
+      }
+    }
+    grafana = {
+      resources = {
+        requests = { cpu = "250m", memory = "448Mi" }
+        limits   = { cpu = "500m", memory = "512Mi" }
+      }
+      sidecar = {
+        resources = {
+          requests = { cpu = "5m", memory = "64Mi" }
+          limits   = { cpu = "200m", memory = "192Mi" }
+        }
+      }
+      initChownData = {
+        resources = {
+          requests = { cpu = "10m", memory = "16Mi" }
+          limits   = { cpu = "250m", memory = "64Mi" }
+        }
+      }
+    }
+    kube-state-metrics = {
+      resources = {
+        requests = { cpu = "10m", memory = "64Mi" }
+        limits   = { cpu = "300m", memory = "256Mi" }
+      }
+    }
+    prometheus-node-exporter = {
+      resources = {
+        requests = { cpu = "10m", memory = "24Mi" }
+        limits   = { cpu = "200m", memory = "128Mi" }
+      }
+    }
+    prometheusOperator = {
+      resources = {
+        requests = { cpu = "15m", memory = "40Mi" }
+        limits   = { cpu = "500m", memory = "256Mi" }
+      }
+      # The operator applies these to both init-config-reloader and config-reloader.
+      prometheusConfigReloader = {
+        resources = {
+          requests = { cpu = "5m", memory = "16Mi" }
+          limits   = { cpu = "200m", memory = "128Mi" }
+        }
+      }
+    }
+  })]
+
   set = concat([
     {
       name  = "namespaceOverride"
@@ -55,18 +109,6 @@ resource "helm_release" "kube_prometheus_stack" {
     {
       name  = "prometheus.prometheusSpec.storageSpec.volumeClaimTemplate.spec.resources.requests.storage"
       value = "20Gi"
-    },
-    {
-      name  = "prometheus.prometheusSpec.resources.requests.cpu"
-      value = "200m"
-    },
-    {
-      name  = "prometheus.prometheusSpec.resources.limits.cpu"
-      value = "400m"
-    },
-    {
-      name  = "prometheus.prometheusSpec.resources.limits.memory"
-      value = "1Gi"
     },
     /*
         Grafana ingress: tls + HTTP->HTTPS redirect (Traefik middleware infra-redirect-https).
@@ -118,18 +160,6 @@ resource "helm_release" "kube_prometheus_stack" {
       # The DOKS volume is ReadWriteOnce; avoid scheduling old and new Grafana pods on different nodes during upgrades.
       name  = "grafana.deploymentStrategy.type"
       value = "Recreate"
-    },
-    {
-      name  = "grafana.resources.requests.cpu"
-      value = "250m"
-    },
-    {
-      name  = "grafana.resources.limits.cpu"
-      value = "500m"
-    },
-    {
-      name  = "grafana.resources.limits.memory"
-      value = "512Mi"
     },
     /*
         Kubelet ServiceMonitor: ensure cadvisor/resource metrics (PVC usage) are scraped over HTTPS.
