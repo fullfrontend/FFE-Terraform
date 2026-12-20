@@ -124,6 +124,18 @@ Dans les fichiers de variables locaux, renommer `n8n_enable_redis` en
 
 - Dashboards: [grafana/dashboards/](grafana/dashboards/)
 
+#### Espace disque des PVC
+
+Depuis la racine du dépôt, lancer `bin/pvc-usage.py` (Python 3 et kubectl, option `--kubeconfig` pour changer de cluster).
+La commande utilise le proxy de l’API Kubernetes pour interroger Prometheus sans Grafana. Elle affiche tous les PVC par espace indisponible décroissant, réserve du système de fichiers comprise. Un PVC lié sans pod actif est marqué `IDLE`. Sa capacité libre est inconnue.
+
+- Code 0 si aucun seuil n’est dépassé, 1 si moins de 20 % sont libres ou si la requête échoue, 2 si moins de 10 % sont libres, si un PVC actif est sans mesure ou si un PVC est non lié.
+- Après application du module monitoring, consulter aussi la page Alerts de Prometheus via `kubectl --kubeconfig .kube/config -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090:9090` puis [localhost](http://localhost:9090/alerts). Filtrer sur PVC. Alertmanager est désactivé, aucune notification externe n’est envoyée.
+- Les règles signalent moins de 20 % libres pendant 10 min, moins de 10 % pendant 2 min, ou une absence de mesure sur un PVC de pod Running pendant 15 min. Une projection sur les six dernières heures signale une saturation sous 24 h si moins de 40 % restent libres, avec au moins 60 mesures et 15 min de confirmation.
+- En cas d’alerte, identifier les écritures, contrôler la sauvegarde et préparer l’extension du PVC dans OpenTofu. Vérifier la capacité après application. Aucune extension ni suppression automatique.
+- Si Grafana est réactivé, réimporter `grafana/dashboards/infra-apps-health.json` après application des règles. Tester les règles avec `promtool test rules tests/pvc-rules.test.yaml`.
+
+
 ### Platform Security
 - TLS via cert-manager en prod
 - Secrets chiffrés (SOPS/age)
