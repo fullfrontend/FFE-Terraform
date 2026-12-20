@@ -45,5 +45,12 @@ resource "helm_release" "external_dns" {
   cleanup_on_fail = true
   atomic          = true
 
+  values = [yamlencode({
+    resources = {
+      requests = { cpu = "10m", memory = "24Mi" }
+      limits   = { cpu = "200m", memory = "128Mi" }
+    }
+  })]
+
   set = local.external_dns_sets
 }

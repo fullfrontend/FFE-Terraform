@@ -97,6 +97,10 @@ resource "kubernetes_deployment" "vince" {
               cpu    = "200m"
               memory = "256Mi"
             }
+            limits = {
+              cpu    = "500m"
+              memory = "512Mi"
+            }
           }
 
           liveness_probe {
