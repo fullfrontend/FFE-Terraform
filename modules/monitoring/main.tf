@@ -175,6 +175,10 @@ resource "helm_release" "kube_prometheus_stack" {
       value = "true"
     },
     {
+      name  = "kubelet.serviceMonitor.resourcePath"
+      value = "/metrics/resource"
+    },
+    {
       name  = "kubelet.serviceMonitor.insecureSkipVerify"
       value = "true"
     }

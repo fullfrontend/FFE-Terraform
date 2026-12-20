@@ -71,7 +71,8 @@ resource "kubernetes_stateful_set_v1" "mariadb" {
 
           resources {
             requests = {
-              cpu = "200m"
+              cpu    = "200m"
+              memory = "448Mi"
             }
             limits = {
               cpu    = "400m"
