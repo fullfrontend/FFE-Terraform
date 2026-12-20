@@ -26,7 +26,30 @@ resource "kubernetes_persistent_volume_claim" "twenty_data" {
   }
 }
 
-resource "kubernetes_deployment" "twenty" {
+resource "kubernetes_service_v1" "twenty_headless" {
+  metadata {
+    name      = "twenty-headless"
+    namespace = kubernetes_service.twenty.metadata[0].namespace
+  }
+
+  spec {
+    cluster_ip = "None"
+    selector   = kubernetes_service.twenty.spec[0].selector
+
+    port {
+      name        = "http"
+      port        = 3000
+      target_port = 3000
+    }
+  }
+}
+
+resource "kubernetes_stateful_set_v1" "twenty" {
+  timeouts {
+    create = "25m"
+    update = "25m"
+  }
+
   metadata {
     name      = "twenty"
     namespace = kubernetes_namespace.twenty.metadata[0].name
@@ -36,10 +59,8 @@ resource "kubernetes_deployment" "twenty" {
   }
 
   spec {
-    replicas = 1
-    strategy {
-      type = "Recreate"
-    }
+    replicas     = 1
+    service_name = kubernetes_service_v1.twenty_headless.metadata[0].name
 
     selector {
       match_labels = {

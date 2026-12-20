@@ -45,7 +45,30 @@ locals {
   EOT
 }
 
-resource "kubernetes_deployment" "wordpress" {
+resource "kubernetes_service_v1" "wordpress_headless" {
+  metadata {
+    name      = "wordpress-headless"
+    namespace = kubernetes_service.wordpress.metadata[0].namespace
+  }
+
+  spec {
+    cluster_ip = "None"
+    selector   = kubernetes_service.wordpress.spec[0].selector
+
+    port {
+      name        = "http"
+      port        = 80
+      target_port = 80
+    }
+  }
+}
+
+resource "kubernetes_stateful_set_v1" "wordpress" {
+  timeouts {
+    create = "25m"
+    update = "25m"
+  }
+
   metadata {
     name      = "wordpress"
     namespace = kubernetes_namespace.wordpress.metadata[0].name
@@ -62,15 +85,13 @@ resource "kubernetes_deployment" "wordpress" {
   }
 
   /*
-      Vanilla WordPress deployment:
+      Vanilla WordPress StatefulSet:
       - external MariaDB
       - PVC for wp-content
   */
   spec {
-    replicas = var.replicas
-    strategy {
-      type = "Recreate"
-    }
+    replicas     = var.replicas
+    service_name = kubernetes_service_v1.wordpress_headless.metadata[0].name
 
     selector {
       match_labels = {

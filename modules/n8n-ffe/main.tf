@@ -4,12 +4,17 @@ locals {
 }
 
 resource "helm_release" "n8n" {
-  name         = "n8n"
-  namespace    = kubernetes_namespace.n8n.metadata[0].name
-  repository   = "https://community-charts.github.io/helm-charts"
-  chart        = "n8n"
-  version      = var.chart_version != "" ? var.chart_version : null
-  force_update = true
+  name       = "n8n"
+  namespace  = kubernetes_namespace.n8n.metadata[0].name
+  repository = "https://community-charts.github.io/helm-charts"
+  chart      = "n8n"
+  version    = var.chart_version != "" ? var.chart_version : null
+  # A StatefulSet must retain its identity across ordinary Helm upgrades.
+  force_update = false
+  timeout      = 1200
+  postrender = {
+    binary_path = "${path.module}/reuse-main-pvc.sh"
+  }
 
   cleanup_on_fail = true
   atomic          = true
@@ -37,7 +42,8 @@ resource "helm_release" "n8n" {
     { name = "webhook.url", value = format("%s://%s", var.enable_tls ? "https" : "http", var.webhook_host) },
 
     # Main node config
-    { name = "strategy.type", value = "Recreate" },
+    { name = "main.count", value = 1 },
+    { name = "main.forceToUseStatefulset", value = true },
     { name = "main.persistence.enabled", value = true },
     { name = "main.persistence.accessMode", value = "ReadWriteOnce" },
     { name = "main.persistence.existingClaim", value = "n8n-main-persistence" },
