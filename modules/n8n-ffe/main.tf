@@ -64,6 +64,7 @@ resource "helm_release" "n8n" {
 
     # Image
     { name = "image.pullPolicy", value = "Always" },
+    { name = "image.tag", value = "2.48.8" },
 
     # Webhooks config
     //{ name = "webhook.mode", value = "regular" },

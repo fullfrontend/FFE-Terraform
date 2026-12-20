@@ -9,9 +9,10 @@ resource "helm_release" "kube_prometheus_stack" {
   namespace        = kubernetes_namespace.monitoring.metadata[0].name
   repository       = "https://prometheus-community.github.io/helm-charts"
   chart            = "kube-prometheus-stack"
-  version          = "84.5.0"
+  version          = "93.2.2"
   cleanup_on_fail  = true
   atomic           = true
+  timeout          = 900
   create_namespace = false
 
   set = concat([
@@ -22,6 +23,14 @@ resource "helm_release" "kube_prometheus_stack" {
     {
       name  = "crds.enabled"
       value = "true"
+    },
+    {
+      name  = "crds.upgradeJob.enabled"
+      value = "true"
+    },
+    {
+      name  = "crds.upgradeJob.image.busybox.tag"
+      value = "1.38.0"
     },
     {
       name  = "grafana.enabled"
@@ -104,6 +113,11 @@ resource "helm_release" "kube_prometheus_stack" {
     {
       name  = "grafana.persistence.accessModes[0]"
       value = "ReadWriteOnce"
+    },
+    {
+      # The DOKS volume is ReadWriteOnce; avoid scheduling old and new Grafana pods on different nodes during upgrades.
+      name  = "grafana.deploymentStrategy.type"
+      value = "Recreate"
     },
     {
       name  = "grafana.resources.requests.cpu"

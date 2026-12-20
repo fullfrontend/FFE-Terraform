@@ -8,6 +8,7 @@ locals {
       { name = "provider", value = "ovh" },
       { name = "registry", value = "txt" },
       { name = "policy", value = "sync" },
+      { name = "image.tag", value = "v0.24.0" },
       { name = "interval", value = "1m" },
       { name = "sources[0]", value = "service" },
       { name = "sources[1]", value = "ingress" },
@@ -40,7 +41,7 @@ resource "helm_release" "external_dns" {
 
   repository      = "https://kubernetes-sigs.github.io/external-dns/"
   chart           = "external-dns"
-  version         = "1.21.1"
+  version         = "1.23.0"
   cleanup_on_fail = true
   atomic          = true
 

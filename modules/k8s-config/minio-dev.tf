@@ -1,5 +1,5 @@
 /*
-    MinIO dev target for Velero (hostPath PVC)
+    Silo dev target for Velero (MinIO-compatible, hostPath PVC)
     Disabled when prod or Velero is off
 */
 locals {
@@ -39,7 +39,7 @@ resource "kubernetes_deployment" "minio_dev" {
       spec {
         container {
           name  = "minio"
-          image = "quay.io/minio/minio:RELEASE.2024-05-10T01-41-38Z"
+          image = "docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z"
           args  = ["server", "/data", "--console-address", ":9001"]
 
           env {

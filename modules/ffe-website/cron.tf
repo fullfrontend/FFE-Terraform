@@ -38,7 +38,7 @@ resource "kubernetes_cron_job_v1" "wordpress_cron" {
 
             container {
               name    = "wp-cron"
-              image   = "curlimages/curl:8.16.0"
+              image   = "curlimages/curl:8.23.0"
               command = ["curl"]
               args = [
                 "--fail",

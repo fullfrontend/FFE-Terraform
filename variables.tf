@@ -127,7 +127,7 @@ variable "twenty_tls_secret_name" {
 
 variable "twenty_image" {
   type        = string
-  default     = "twentycrm/twenty:v2.2.0"
+  default     = "twentycrm/twenty:v2.62.0"
   description = "Image Twenty"
 }
 
@@ -152,7 +152,7 @@ variable "n8n_db_port" {
 
 variable "n8n_chart_version" {
   type        = string
-  default     = "1.16.39"
+  default     = "1.24.43"
   description = "Version du chart n8n (vide = dernière)"
 }
 
@@ -255,7 +255,7 @@ variable "wp_php_post_max_size" {
 
 variable "wp_image" {
   type        = string
-  default     = "wordpress@sha256:d40b86dbdfcfad808a2029acf6543c670c4a61c29f70b9d24605e7d0b31ab83d"
+  default     = "wordpress@sha256:2b94518b206b4a9eeb87244ddd251b9725b7b6a7ab8e1e64cdaf100edd0a8a1f"
   description = "Image WordPress officielle avec Apache, figée par digest"
 }
 
@@ -533,7 +533,7 @@ variable "opencloud_tls_secret_name" {
 
 variable "opencloud_image" {
   type        = string
-  default     = "opencloudeu/opencloud-rolling:latest"
+  default     = "opencloudeu/opencloud-rolling:9.2.0"
   description = "Image OpenCloud officielle"
 }
 
@@ -663,7 +663,7 @@ variable "sentry_tls_secret_name" {
 
 variable "sentry_chart_version" {
   type        = string
-  default     = "30.4.0"
+  default     = "35.0.0"
   description = "Version du chart Helm Sentry (vide = dernière)"
 }
 
@@ -718,7 +718,7 @@ variable "frp_dashboard_tls_secret_name" {
 
 variable "frp_image" {
   type        = string
-  default     = "ghcr.io/fatedier/frps:v0.68.1"
+  default     = "ghcr.io/fatedier/frps:v0.71.1"
   description = "Image officielle frps"
 }
 
@@ -801,7 +801,7 @@ variable "frp_transport_tls_force" {
 # Postgres (data)
 variable "postgres_image" {
   type        = string
-  default     = "postgres:16.13-alpine"
+  default     = "postgres:16.16-alpine"
   description = "Image Postgres (officielle)"
 }
 
@@ -836,7 +836,7 @@ variable "postgres_app_credentials" {
 # MariaDB (data)
 variable "mariadb_image" {
   type        = string
-  default     = "mariadb:11.4.10"
+  default     = "mariadb:11.4.13"
   description = "Image MariaDB (officielle)"
 }
 

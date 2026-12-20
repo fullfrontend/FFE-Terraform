@@ -440,7 +440,7 @@ resource "kubernetes_deployment" "redis" {
       spec {
         container {
           name  = "redis"
-          image = "redis:7-alpine"
+          image = "redis:7.2.17-alpine"
 
           port {
             name           = "redis"

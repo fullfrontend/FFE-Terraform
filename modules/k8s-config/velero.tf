@@ -1,7 +1,7 @@
 /*
     Velero backups:
     - Spaces in prod
-    - MinIO in dev
+    - Silo (MinIO-compatible) in dev
     Credentials injected via secret
 */
 resource "helm_release" "velero" {
@@ -12,7 +12,7 @@ resource "helm_release" "velero" {
 
   repository      = "https://vmware-tanzu.github.io/helm-charts"
   chart           = "velero"
-  version         = "12.0.1"
+  version         = "12.2.1"
   cleanup_on_fail = true
   atomic          = true
 
@@ -66,8 +66,9 @@ resource "helm_release" "velero" {
       value = kubernetes_secret.velero[0].metadata[0].name
     },
     {
+      # Keep the backup status schema in sync with the controller (Queued since 1.18).
       name  = "upgradeCRDs"
-      value = false
+      value = true
     },
     {
       name  = "schedules.db.schedule"

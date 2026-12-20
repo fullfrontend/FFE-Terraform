@@ -90,7 +90,7 @@ resource "kubernetes_deployment" "wordpress" {
           for_each = var.private_guides_storage_size != "" ? [1] : []
           content {
             name  = "private-guides-permissions"
-            image = "busybox:1.37"
+            image = "busybox:1.38.0"
             command = [
               "sh",
               "-c",
