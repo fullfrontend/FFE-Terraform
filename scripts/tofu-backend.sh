@@ -3,8 +3,9 @@ set -euo pipefail
 umask 077
 export TF_VAR_app_env="${APP_ENV:?Set APP_ENV to prod or dev}"
 case "$APP_ENV" in prod|dev) ;; *) echo "Invalid APP_ENV" >&2; exit 1 ;; esac
-if [[ "${1:-}" != init && -f .terraform/terraform.tfstate ]]; then
-  key=$(jq -er '.backend.config.key' .terraform/terraform.tfstate)
+metadata="${TF_DATA_DIR:-.terraform}/terraform.tfstate"
+if [[ -f "$metadata" ]]; then
+  key=$(jq -er '.backend.config.key' "$metadata")
   if [[ "$key" != "$APP_ENV/terraform.tfstate" ]]; then
     echo "Backend mismatch. Use a separate checkout per environment." >&2
     exit 1
