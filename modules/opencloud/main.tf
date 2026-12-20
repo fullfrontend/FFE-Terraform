@@ -58,7 +58,30 @@ resource "kubernetes_secret_v1" "opencloud_smtp" {
   }
 }
 
-resource "kubernetes_deployment" "opencloud" {
+resource "kubernetes_service_v1" "opencloud_headless" {
+  metadata {
+    name      = "opencloud-headless"
+    namespace = kubernetes_service_v1.opencloud.metadata[0].namespace
+  }
+
+  spec {
+    cluster_ip = "None"
+    selector   = kubernetes_service_v1.opencloud.spec[0].selector
+
+    port {
+      name        = "http"
+      port        = 9200
+      target_port = 9200
+    }
+  }
+}
+
+resource "kubernetes_stateful_set_v1" "opencloud" {
+  timeouts {
+    create = "25m"
+    update = "25m"
+  }
+
   lifecycle {
     precondition {
       condition     = var.admin_password != ""
@@ -85,9 +108,7 @@ resource "kubernetes_deployment" "opencloud" {
   spec {
     replicas = 1
 
-    strategy {
-      type = "Recreate"
-    }
+    service_name = kubernetes_service_v1.opencloud_headless.metadata[0].name
 
     selector {
       match_labels = {

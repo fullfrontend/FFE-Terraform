@@ -18,7 +18,30 @@ resource "kubernetes_secret" "vince_admin" {
   }
 }
 
-resource "kubernetes_deployment" "vince" {
+resource "kubernetes_service_v1" "vince_headless" {
+  metadata {
+    name      = "vince-headless"
+    namespace = kubernetes_service.vince.metadata[0].namespace
+  }
+
+  spec {
+    cluster_ip = "None"
+    selector   = kubernetes_service.vince.spec[0].selector
+
+    port {
+      name        = "http"
+      port        = 8080
+      target_port = 8080
+    }
+  }
+}
+
+resource "kubernetes_stateful_set_v1" "vince" {
+  timeouts {
+    create = "25m"
+    update = "25m"
+  }
+
   metadata {
     name      = "vince"
     namespace = kubernetes_namespace.analytics.metadata[0].name
@@ -28,10 +51,8 @@ resource "kubernetes_deployment" "vince" {
   }
 
   spec {
-    replicas = 1
-    strategy {
-      type = "Recreate"
-    }
+    replicas     = 1
+    service_name = kubernetes_service_v1.vince_headless.metadata[0].name
 
     selector {
       match_labels = {
