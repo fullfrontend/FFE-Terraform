@@ -698,8 +698,8 @@
         "pluginVersion": "12.3.0",
         "targets": [
           {
-            "expr": "topk(10, 100 * pvc_used_bytes / clamp_min(pvc_capacity_bytes, 1))",
-            "legendFormat": "{{pvc}}",
+            "expr": "topk(10, max by (namespace, persistentvolumeclaim) (100 * kubelet_volume_stats_used_bytes{job=\"kubelet\"} / clamp_min(kubelet_volume_stats_capacity_bytes{job=\"kubelet\"}, 1)))",
+            "legendFormat": "{{namespace}}/{{persistentvolumeclaim}}",
             "refId": "A"
           }
         ],
