@@ -10,13 +10,18 @@ resource "helm_release" "velero" {
   name      = "velero"
   namespace = kubernetes_namespace.infra.metadata[0].name
 
-  repository      = "https://vmware-tanzu.github.io/helm-charts"
+  repository      = "https://velero-io.github.io/helm-chart/"
   chart           = "velero"
-  version         = "12.2.1"
+  version         = "12.2.6"
   cleanup_on_fail = true
   atomic          = true
 
   set = [
+    {
+      # Chart 12.2.6 defaults to 1.18.2. Pin the server, node agent and CRD job together.
+      name  = "image.tag"
+      value = "v1.19.0"
+    },
     {
       name  = "configuration.backupStorageLocation[0].name"
       value = "default"
@@ -96,7 +101,7 @@ resource "helm_release" "velero" {
     },
     {
       name  = "initContainers[0].image"
-      value = "velero/velero-plugin-for-aws:v1.9.2"
+      value = "velero/velero-plugin-for-aws:v1.15.0"
     },
     {
       name  = "initContainers[0].volumeMounts[0].mountPath"
