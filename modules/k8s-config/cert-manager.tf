@@ -5,7 +5,7 @@ resource "helm_release" "cert_manager" {
 
   repository      = "https://charts.jetstack.io"
   chart           = "cert-manager"
-  version         = "v1.21.3"
+  version         = "v1.22.0"
   cleanup_on_fail = true
   atomic          = true
 
