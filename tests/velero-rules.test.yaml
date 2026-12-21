@@ -1,0 +1,45 @@
+rule_files:
+  - ../modules/monitoring/velero-rules.yaml
+evaluation_interval: 1m
+tests:
+  - name: failed, partial and healthy schedules
+    interval: 1m
+    input_series:
+      - series: 'up{namespace="infra",service="velero"}'
+        values: '1x45'
+      - series: 'velero_backup_last_status{namespace="infra",schedule="failed"}'
+        values: '0x45'
+      - series: 'velero_backup_last_status{namespace="infra",schedule="healthy"}'
+        values: '1x45'
+      - series: 'velero_backup_last_status{namespace="infra",schedule=""}'
+        values: '0x45'
+      - series: 'velero_backup_partial_failure_total{namespace="infra",schedule="partial"}'
+        values: '0x4 1x40'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="VeleroBackupFailed",alertstate="firing"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: ALERTS{alertname="VeleroBackupFailed",schedule=~"healthy|"}
+        eval_time: 10m
+        exp_samples: []
+      - expr: ALERTS{alertname="VeleroMetricsMissing"}
+        eval_time: 25m
+        exp_samples: []
+  - name: stale backup and missing scrape
+    interval: 1m
+    input_series:
+      - series: 'velero_backup_last_successful_timestamp{namespace="infra",schedule="velero-db"}'
+        values: '0x1900'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="VeleroBackupStale",alertstate="firing"})
+        eval_time: 31h
+        exp_samples:
+          - labels: '{}'
+            value: 1
+      - expr: count(ALERTS{alertname="VeleroMetricsMissing",alertstate="firing"})
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 1

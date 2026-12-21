@@ -16,10 +16,41 @@ resource "helm_release" "kube_prometheus_stack" {
   create_namespace = false
 
   values = [yamlencode({
-    additionalPrometheusRulesMap = {
+    additionalPrometheusRulesMap = merge({
       pvc-capacity = yamldecode(file("${path.module}/pvc-rules.yaml"))
+      }, local.watch_velero ? {
+      velero-health = yamldecode(file("${path.module}/velero-rules.yaml"))
+      velero-schedules = {
+        groups = [{
+          name = "ffe.velero.schedules"
+          rules = [for schedule in var.backup_schedules : {
+            alert       = "VeleroScheduleMissing"
+            expr        = "absent(velero_backup_last_successful_timestamp{namespace=\"infra\",schedule=\"${schedule}\"}) and on() (up{namespace=\"infra\",service=\"velero\"} == 1)"
+            for         = "30m"
+            labels      = { severity = "warning", team = "ffe-storage" }
+            annotations = { summary = "Mesure de sauvegarde absente pour ${schedule}" }
+          }]
+        }]
+      }
+    } : {})
+    alertmanager = {
+      enabled = local.notify_storage
+      alertmanagerSpec = {
+        useExistingSecret = true
+        configSecret      = local.notify_storage ? kubernetes_secret_v1.alertmanager[0].metadata[0].name : null
+        resources = {
+          requests = { cpu = "10m", memory = "32Mi" }
+          limits   = { cpu = "150m", memory = "128Mi" }
+        }
+      }
     }
     prometheus = {
+      additionalServiceMonitors = local.watch_velero ? [{
+        name              = "ffe-velero"
+        namespaceSelector = { matchNames = ["infra"] }
+        selector          = { matchLabels = { "app.kubernetes.io/instance" = "velero", "app.kubernetes.io/name" = "velero" } }
+        endpoints         = [{ port = "http-monitoring", interval = "1m" }]
+      }] : []
       prometheusSpec = {
         resources = {
           requests = { cpu = "200m", memory = "768Mi" }
@@ -94,10 +125,6 @@ resource "helm_release" "kube_prometheus_stack" {
     {
       name  = "crds.upgradeJob.image.busybox.tag"
       value = "1.38.0"
-    },
-    {
-      name  = "alertmanager.enabled"
-      value = "false"
     },
     /*
         Persist Prometheus data (otherwise emptyDir is used and data is lost on restart).

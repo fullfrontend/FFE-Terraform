@@ -143,11 +143,27 @@ module "monitoring" {
   is_prod                      = local.is_prod
   enable_kube_prometheus_stack = true
   enable_grafana               = var.enable_monitoring_grafana
-  ingress_class_name           = local.ingress_class_name
-  enable_tls                   = var.enable_tls
-  grafana_host                 = format("monitoring.%s", local.root_domain)
-  grafana_admin_user           = var.grafana_admin_user
-  grafana_admin_password       = var.grafana_admin_password
+  alert_email = local.is_prod ? {
+    to       = var.acme_email
+    from     = var.wp_mail_from
+    host     = var.wp_smtp_host
+    port     = local.smtp_port
+    username = var.wp_smtp_user
+    password = var.wp_smtp_pass
+    starttls = local.smtp_is_starttls && var.wp_smtp_auth
+  } : null
+  backup_schedules = var.enable_velero ? compact([
+    "velero-db", "wordpress-daily", "analytics-daily",
+    var.enable_n8n ? "n8n-daily" : "",
+    var.enable_twenty ? "twenty-daily" : "",
+    var.enable_opencloud ? "opencloud-daily" : "",
+    local.enable_grangesdutilleul_stage ? "grangesdutilleul-stage-daily" : "",
+  ]) : []
+  ingress_class_name     = local.ingress_class_name
+  enable_tls             = var.enable_tls
+  grafana_host           = format("monitoring.%s", local.root_domain)
+  grafana_admin_user     = var.grafana_admin_user
+  grafana_admin_password = var.grafana_admin_password
 }
 //*/
 
