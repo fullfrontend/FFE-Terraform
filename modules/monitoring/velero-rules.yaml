@@ -1,0 +1,25 @@
+groups:
+  - name: ffe.velero
+    rules:
+      - alert: VeleroBackupFailed
+        expr: |
+          velero_backup_last_status{namespace="infra",schedule!=""} == 0
+          or increase(velero_backup_partial_failure_total{namespace="infra",schedule!=""}[30m]) > 0
+          or increase(velero_backup_validation_failure_total{namespace="infra",schedule!=""}[30m]) > 0
+        for: 2m
+        labels: {severity: critical, team: ffe-storage}
+        annotations:
+          summary: 'Sauvegarde Velero en échec ou incomplète pour {{ $labels.schedule }}'
+          description: 'Consulter les sauvegardes et les journaux Velero dans infra, notamment les exports SQL pour velero-db.'
+      - alert: VeleroBackupStale
+        expr: time() - velero_backup_last_successful_timestamp{namespace="infra",schedule!=""} > 30 * 3600
+        for: 10m
+        labels: {severity: critical, team: ffe-storage}
+        annotations:
+          summary: 'Aucun succès Velero depuis plus de 30 h pour {{ $labels.schedule }}'
+      - alert: VeleroMetricsMissing
+        expr: absent(up{namespace="infra",service="velero"} == 1)
+        for: 15m
+        labels: {severity: warning, team: ffe-storage}
+        annotations:
+          summary: 'Prometheus ne reçoit plus les métriques Velero'
