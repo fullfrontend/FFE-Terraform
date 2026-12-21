@@ -17,6 +17,32 @@ resource "helm_release" "velero" {
   atomic          = true
 
   values = [yamlencode({
+    schedules = {
+      db = {
+        schedule = "0 3 * * *"
+        template = {
+          ttl                      = "720h"
+          includedNamespaces       = ["data"]
+          defaultVolumesToFsBackup = true
+          hooks = {
+            resources = [for db in ["postgres", "mariadb"] : {
+              name               = "${db}-logical-backup"
+              includedNamespaces = ["data"]
+              includedResources  = ["pods"]
+              labelSelector      = { matchLabels = { app = db } }
+              pre = [{
+                exec = {
+                  container = db
+                  command   = ["/bin/bash", "-c", file("${path.module}/velero-dump.sh"), "velero-dump", db]
+                  onError   = "Fail"
+                  timeout   = "10m"
+                }
+              }]
+            }]
+          }
+        }
+      }
+    }
     resources = {
       requests = { cpu = "50m", memory = "128Mi" }
       limits   = { cpu = "1000m", memory = "1024Mi" }
@@ -110,18 +136,6 @@ resource "helm_release" "velero" {
       # Keep the backup status schema in sync with the controller (Queued since 1.18).
       name  = "upgradeCRDs"
       value = true
-    },
-    {
-      name  = "schedules.db.schedule"
-      value = "0 3 * * *"
-    },
-    {
-      name  = "schedules.db.template.ttl"
-      value = "720h"
-    },
-    {
-      name  = "schedules.db.template.includedNamespaces[0]"
-      value = "data"
     },
     {
       name  = "kubectl.image.repository"
