@@ -29,7 +29,11 @@ resource "helm_release" "velero" {
               name               = "${db}-logical-backup"
               includedNamespaces = ["data"]
               includedResources  = ["pods"]
-              labelSelector      = { matchLabels = { app = db } }
+              labelSelector = {
+                # Init jobs share the app label but have no database container.
+                matchLabels      = { app = db }
+                matchExpressions = [{ key = "statefulset.kubernetes.io/pod-name", operator = "Exists" }]
+              }
               pre = [{
                 exec = {
                   container = db

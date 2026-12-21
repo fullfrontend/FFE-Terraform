@@ -13,11 +13,11 @@ Le hook refuse de démarrer sous 512 Mio libres et limite le nouveau fichier à 
 
 ## Vérification après application manuelle
 
-Contrôler la présence des deux pods avec les labels app=postgres et app=mariadb. Un pod absent ne déclenche aucun hook. Après la première exécution, vérifier deux hooks réussis et les copies des deux volumes, puis la date et l’intégrité des exports.
+Les hooks ciblent les pods des StatefulSets PostgreSQL et MariaDB. Le label `statefulset.kubernetes.io/pod-name` exclut les jobs d’initialisation qui partagent le label `app`. Un pod absent ne déclenche aucun hook. Après la première exécution, vérifier deux hooks réussis et les copies des deux volumes, puis la date et l’intégrité des exports.
 
 ```bash
 export KUBECONFIG="$PWD/.kube/config"
-kubectl -n data get pods -l 'app in (postgres,mariadb)'
+kubectl -n data get pods -l 'app in (postgres,mariadb),statefulset.kubernetes.io/pod-name'
 kubectl -n infra get backups.velero.io -l velero.io/schedule-name=velero-db --sort-by=.metadata.creationTimestamp
 kubectl -n data exec postgres-0 -- sh -ec 'ls -l /var/lib/postgresql/data/.velero.sql.gz && gzip -t /var/lib/postgresql/data/.velero.sql.gz'
 kubectl -n data exec mariadb-0 -- sh -ec 'ls -l /var/lib/mysql/.velero.sql.gz && gzip -t /var/lib/mysql/.velero.sql.gz'
