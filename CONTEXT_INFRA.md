@@ -26,7 +26,7 @@ Public : personnes qui veulent comprendre l’architecture et les règles de la 
 ## Secrets (SOPS/age)
 - Générer la clé age (`bin/age-init.sh`), exporter `SOPS_AGE_KEY_FILE` et `SOPS_AGE_RECIPIENTS`.
 - Copier/compléter `secrets.tfvars` depuis l’exemple, chiffrer en `secrets.tfvars.enc` via `bin/sops-encrypt.sh ...`.
-- Wrapper tofu : `APP_ENV=... ./scripts/tofu-secrets.sh plan|apply` (décrypte `.secrets.auto.tfvars`, nettoie). Jamais de secrets en clair (tfvars clairs hors git, `.secrets.auto.tfvars` ignoré).
+- Wrapper tofu : `APP_ENV=... ./scripts/tofu-secrets.sh plan|apply` (déchiffre dans un dossier temporaire privé, puis nettoie). Jamais de secrets en clair (tfvars clairs hors git, `.secrets.auto.tfvars` ignoré).
 
 ## Stockage
 1) Block storage (PVC) pour tout le stateful : Postgres/MariaDB, OpenCloud data/config, wp-content.  

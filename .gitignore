@@ -48,3 +48,9 @@ data
 
 # Local export containing plaintext variables and state
 /terraform.zip
+
+# Local OpenTofu plans include sensitive variables.
+*.tfplan
+*.plan
+tfplan
+tfplan.*
